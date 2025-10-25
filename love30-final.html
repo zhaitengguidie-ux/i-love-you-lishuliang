@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>恋爱三十天</title>
+<style>
+  html,body {
+    height:100%;
+    margin:0;
+    overflow:hidden;
+    background:#000;
+  }
+  body {
+    background-image:url("bg.webp");
+    background-size:cover;
+    background-position:center center;
+    background-repeat:no-repeat;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+    align-items:center;
+    position:relative;
+    color:#fff;
+    text-align:center;
+    font-family: "PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  /* 文字容器 */
+  .text-container {
+    margin-top:2.5%;
+    font-size:2.5rem;
+    font-weight:500;
+    text-shadow:0 0 8px rgba(0,0,0,0.7);
+    white-space:pre-line;
+    opacity:0;
+    transition: opacity 1s ease-in-out;
+    line-height:1.4;
+  }
+  .text-container.show {
+    opacity:1;
+  }
+  .text-container.fade-out {
+    opacity:0;
+  }
+  /* 粉色强调结婚句 */
+  .special-text {
+    color: #ffb6c1;
+  }
+  /* 右侧竖排天数计数 */
+  .counter {
+    position:absolute;
+    top:50%;
+    right:3%;
+    transform:translateY(-50%);
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-size:2rem;
+    font-weight:600;
+    color:#fff;
+    text-shadow:0 0 6px rgba(0,0,0,0.8);
+    letter-spacing:1px;
+    line-height:1.2;
+  }
+  .counter .num {
+    writing-mode: horizontal-tb;
+    display: inline-block;
+    margin: 0 5px;
+  }
+</style>
+</head>
+<body>
+  <div class="text-container" id="textContainer"></div>
+
+  <div class="counter" id="counter"></div>
+
+<script>
+(function(){
+  // 文字数组
+  const texts = [
+    "和你在一起的这30天是我最幸福的30天",
+    "别人都说",
+    "高中只有考上的时候是高兴的",
+    "但我在学校的每一天都因为你而无比开心",
+    "谢谢你爱着我",
+    "我也会一直爱着你",
+    "祝你恋爱第三十天快乐",
+    "我要和你结婚" // 第8行，特殊句
+  ];
+  const container = document.getElementById('textContainer');
+  let currentIndex = 0;
+  let isAnimating = false;
+  let specialTimer = null;
+
+  function showText(index) {
+    if (index >= texts.length) return; // 超出不显示
+    isAnimating = true;
+    container.textContent = texts[index];
+    if (index === texts.length - 1) {
+      container.classList.add('special-text'); // 特殊句加粉色
+    }
+    container.classList.remove('fade-out', 'show');
+    // 轻微延迟确保移除类
+    setTimeout(() => {
+      container.classList.add('show');
+    }, 50);
+    
+    // 启动4秒显示后淡出逻辑
+    setTimeout(() => {
+      if (index < texts.length - 2) { // 0-5：正常自动下一行
+        container.classList.remove('show');
+        container.classList.add('fade-out');
+        setTimeout(() => {
+          currentIndex++;
+          isAnimating = false;
+          showText(currentIndex);
+        }, 1000); // 淡出时间
+      } else if (index === texts.length - 2) { // 索引6：显示后4秒淡出，但不自动下一，启动2分钟定时
+        container.classList.remove('show');
+        container.classList.add('fade-out');
+        setTimeout(() => {
+          // 淡出后容器为空，等待定时器
+          isAnimating = false;
+        }, 1000);
+        // 从显示开始计时2分钟（120000ms），到时淡出（已淡出）并显示下一
+        specialTimer = setTimeout(() => {
+          currentIndex = texts.length - 1;
+          showText(currentIndex);
+        }, 120000);
+      } else { // 最后一句：永久显示，无淡出
+        isAnimating = false;
+      }
+    }, 4000); // 显示4秒
+  }
+
+  // 启动显示
+  showText(0);
+
+  // 计时器：以今天为起点，当天=第30天
+  const today = new Date('2025-10-25'); // 固定为2025-10-25，确保第30天
+  today.setHours(0,0,0,0);
+  function daysSince() {
+    const now = new Date();
+    now.setHours(0,0,0,0);
+    const diff = Math.floor((now - today) / (1000*60*60*24));
+    return 30 + diff;
+  }
+  function renderCounter() {
+    const n = daysSince();
+    const numSpan = `<span class="num">${n}</span>`;
+    document.getElementById('counter').innerHTML = `我们在一起第${numSpan}天了`;
+  }
+  renderCounter();
+  setInterval(renderCounter, 86400000); // 每天更新一次
+})();
+</script>
+</body>
+</html>
